@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { motion, useReducedMotion, type TargetAndTransition } from "motion/react";
+import { motion, type TargetAndTransition } from "motion/react";
 import { Headphones, Moon, Gamepad2, Laptop, BookOpen, Coffee, Heart, Flower2, Star } from "lucide-react";
 import type { CharacterKind } from "@little-us/shared";
 import { CHARACTER_META, characterSrc, type CharacterState } from "@/lib/characters";
@@ -89,7 +89,6 @@ function Accessory({ id, size }: { id: string | null | undefined; size: number }
 }
 
 export function Character({ kind, state = "idle", size = 220, accessory, mirrored, reacting, className, priority }: CharacterProps) {
-  const reduce = useReducedMotion();
   const meta = CHARACTER_META[kind];
   return (
     <div className={cn("relative shrink-0", className)} style={{ width: size, height: size }}>
@@ -97,13 +96,13 @@ export function Character({ kind, state = "idle", size = 220, accessory, mirrore
       <div className="absolute bottom-[3%] left-1/2 h-[7%] w-[58%] -translate-x-1/2 rounded-[50%] bg-[#5a4636]/15 blur-[6px] dark:bg-black/40" aria-hidden />
       <motion.div
         className="relative size-full origin-bottom"
-        animate={reduce ? undefined : reacting ? { y: [0, -18, 0], scale: [1, 1.06, 1], transition: { duration: 0.6 } } : motionFor(state)}
+        animate={reacting ? { y: [0, -18, 0], scale: [1, 1.06, 1], transition: { duration: 0.6 } } : motionFor(state)}
         style={{ scaleX: mirrored ? -1 : 1 }}
       >
         <Image src={characterSrc(kind)} alt={`${meta.name} character`} fill sizes={`${size}px`} priority={priority} className="pointer-events-none select-none object-contain" draggable={false} />
       </motion.div>
       <Accessory id={accessory} size={size} />
-      {!reduce && <Prop state={state} size={size} />}
+      <Prop state={state} size={size} />
     </div>
   );
 }

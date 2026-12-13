@@ -33,7 +33,7 @@ function ResetForm() {
     </div>
   );
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form method="post" onSubmit={onSubmit} className="space-y-4">
       <FormError message={error} />
       <Field label="New password" name="password" type="password" autoComplete="new-password" minLength={8} required />
       <Field label="Repeat it" name="confirm" type="password" autoComplete="new-password" minLength={8} required />

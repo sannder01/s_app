@@ -38,7 +38,7 @@ function SignupForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form method="post" onSubmit={onSubmit} className="space-y-4">
       <FormError message={error} />
       <Field label="Your name" name="displayName" autoComplete="given-name" required maxLength={40} error={fields.displayName} placeholder="What should they call you?" />
       <Field label="Username" name="username" autoComplete="username" required minLength={3} maxLength={20} pattern="[a-zA-Z0-9_]+" error={fields.username} hint="Letters, numbers and _" />

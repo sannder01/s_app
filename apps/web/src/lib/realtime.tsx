@@ -15,7 +15,7 @@ function detectDevice(): DeviceKind {
 }
 
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {
-  const { session } = useSession();
+  const { session, refresh } = useSession();
   const userId = session?.user?.id;
   const coupleKey = `${session?.couple?.id ?? ""}:${session?.couple?.status ?? ""}`;
   const [socket, setSocket] = useState<LUSocket | null>(null);
@@ -41,7 +41,12 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
         });
         const device = detectDevice();
         s.on("connect", () => { setConnected(true); s?.emit("presence:ping", { device }); });
-        s.on("disconnect", () => setConnected(false));
+        s.on("disconnect", (reason) => {
+          setConnected(false);
+          // the server drops sockets when the couple changes so they re-join the right rooms
+          if (reason === "io server disconnect") setTimeout(() => s?.connect(), 300);
+        });
+        s.on("couple:update", () => { void refresh(); });
         ping.current = setInterval(() => s?.connected && s.emit("presence:ping", { device }), 30_000);
         setSocket(s);
       } catch {
@@ -55,7 +60,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       setSocket(null);
       setConnected(false);
     };
-  }, [userId, coupleKey]);
+  }, [userId, coupleKey, refresh]);
 
   return <Ctx.Provider value={{ socket, connected }}>{children}</Ctx.Provider>;
 }

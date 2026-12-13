@@ -25,7 +25,7 @@ export default function ActivityPage() {
           <p className="mb-5 mt-1 text-[13.5px] text-ink-2">A manual status wins over automatic detection until it ends or you clear it</p>
           <StatusPicker current={me.activity} onSaved={(a) => { patchMember(me.user.id, (m) => ({ ...m, activity: a })); if (!a) void reload(); }} />
         </Card>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card className="p-6">
             <h2 className="font-display text-[22px]">Mood</h2>
             <div className="mt-4"><MoodPicker value={me.mood} onSaved={(mood) => patchMember(me.user.id, (m) => ({ ...m, mood }))} /></div>

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 export function Card({ className, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-[var(--radius-card)] bg-surface shadow-soft", className)} {...rest} />;
+  return <div className={cn("min-w-0 rounded-[var(--radius-card)] bg-surface shadow-soft", className)} {...rest} />;
 }
 
 export function Skeleton({ className }: { className?: string }) {

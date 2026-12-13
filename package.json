@@ -7,8 +7,12 @@
   ],
   "scripts": {
     "db:start": "npm run start --workspace @little-us/db-dev",
+    "db:migrate": "npm run migrate --workspace @little-us/db",
+    "db:seed": "npm run seed --workspace @little-us/db",
     "dev:web": "npm run dev --workspace web",
-    "dev:realtime": "npm run dev --workspace @little-us/realtime"
+    "dev:realtime": "npm run dev --workspace @little-us/realtime",
+    "typecheck": "tsc --noEmit -p apps/web && tsc --noEmit -p apps/realtime",
+    "smoke": "node scripts/smoke-api.mjs"
   },
   "allowScripts": {
     "@embedded-postgres/windows-x64@17.12.0-beta.19": true,

@@ -9,3 +9,4 @@ target
 apps/realtime/dist
 codex-*.log
 pg.log
+src/generated

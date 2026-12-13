@@ -35,6 +35,7 @@ export function useWorld() {
   useRealtimeEvent("status:update", ({ userId, activity }) => patchMember(userId, (m) => ({ ...m, activity })));
   useRealtimeEvent("mood:update", ({ userId, mood, at }) => patchMember(userId, (m) => ({ ...m, mood, moodUpdatedAt: at })));
   useRealtimeEvent("moment:new", (moment) => setWorld((w) => w && !w.moments.some((x) => x.id === moment.id) ? { ...w, moments: [moment, ...w.moments].slice(0, 8) } : w));
+  useRealtimeEvent("couple:update", () => { void load(); });
   useRealtimeEvent("interaction:new", () => setWorld((w) => w && { ...w, stats: { ...w.stats, interactionsToday: w.stats.interactionsToday + 1 } }));
 
   return { world, error, reload: load, setWorld, patchMember };

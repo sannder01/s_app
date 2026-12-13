@@ -7,12 +7,12 @@ import { stateForActivity } from "@/lib/characters";
 import { ACTIVITY_META, MOOD_META } from "@/lib/activities";
 import { cn } from "@/lib/cn";
 
-function Bubble({ m, side }: { m: MemberState; side: "left" | "right" }) {
+function Bubble({ m }: { m: MemberState }) {
   const a = m.activity;
   const Icon = a ? ACTIVITY_META[a.kind].icon : null;
   return (
     <motion.div layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-      className={cn("absolute top-0 z-10 flex max-w-[78%] items-center gap-2 rounded-full bg-surface py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold shadow-float", side === "left" ? "left-1" : "right-1")}>
+      className="absolute left-1/2 top-0 z-10 flex max-w-[92%] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-surface py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold shadow-float">
       <span className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: a ? ACTIVITY_META[a.kind].tone : "var(--bg-2)" }}>
         {Icon ? <Icon className="size-3.5 text-ink" /> : <span className={cn("size-2 rounded-full", m.presence.online ? "bg-[#7fb07a]" : "bg-ink-3")} />}
       </span>
@@ -33,7 +33,7 @@ export function Stage({ me, partner, reacting }: { me: MemberState; partner: Mem
       <div className="relative grid grid-cols-2 items-end gap-2 px-3 pb-6 pt-6 sm:px-10 sm:pb-10 sm:pt-8">
         {[{ m: me, side: "left" as const }, { m: partner, side: "right" as const }].map(({ m, side }) => (
           <div key={m.user.id} className="relative flex flex-col items-center pt-12">
-            <Bubble m={m} side={side} />
+            <Bubble m={m} />
             {m.user.character && (
               <Character kind={m.user.character} accessory={m.user.accessory} mirrored={side === "right"}
                 state={stateForActivity(m.activity?.kind, m.presence.online || side === "left")}

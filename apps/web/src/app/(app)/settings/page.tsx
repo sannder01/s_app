@@ -77,7 +77,7 @@ export default function SettingsPage() {
       </header>
 
       <Section title="Profile">
-        <form onSubmit={saveProfile} className="space-y-4">
+        <form method="post" onSubmit={saveProfile} className="space-y-4">
           <Field label="Your name" name="displayName" defaultValue={me.displayName} maxLength={40} required />
           <Field label="A line about you" name="bio" defaultValue={me.bio ?? ""} maxLength={120} placeholder="Collector of tiny moments" />
           <p className="px-1 text-[12.5px] text-ink-3">@{me.username} · {me.email}</p>

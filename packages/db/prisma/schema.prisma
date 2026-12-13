@@ -1,0 +1,472 @@
+// Little Us — database schema
+// Content tables carry coupleId: every query must be scoped to the viewer's couple.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CharacterKind {
+  capybara
+  bunny
+  bear
+  cat
+  fox
+  seal
+  penguin
+  dog
+}
+
+enum CoupleStatus {
+  pending
+  active
+}
+
+enum ActivitySource {
+  manual
+  auto
+}
+
+enum DeviceKind {
+  web
+  mobile
+  desktop
+}
+
+model User {
+  id                String         @id @default(uuid()) @db.Uuid
+  email             String         @unique
+  username          String         @unique
+  passwordHash      String
+  displayName       String
+  character         CharacterKind?
+  characterColor    String?
+  accessory         String?
+  bio               String?
+  hideOnlineStatus  Boolean        @default(false)
+  hideLastSeen      Boolean        @default(false)
+  shareAutoActivity Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  deletedAt         DateTime?
+
+  sessions          Session[]
+  resetTokens       PasswordResetToken[]
+  memberships       CoupleMember[]
+  invitations       CoupleInvitation[]    @relation("InvitationInviter")
+  usedInvitations   CoupleInvitation[]    @relation("InvitationUsedBy")
+  presence          Presence?
+  activities        Activity[]
+  activityPrefs     ActivityPreference[]
+  moods             MoodEntry[]
+  sentInteractions  Interaction[]         @relation("InteractionFrom")
+  gotInteractions   Interaction[]         @relation("InteractionTo")
+  devices           Device[]
+  notifications     Notification[]
+  integrations      ConnectedIntegration[]
+}
+
+model Session {
+  id         String      @id @default(uuid()) @db.Uuid
+  tokenHash  String      @unique
+  userId     String      @db.Uuid
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent  String?
+  device     DeviceKind?
+  expiresAt  DateTime
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Couple {
+  id             String       @id @default(uuid()) @db.Uuid
+  status         CoupleStatus @default(pending)
+  invitedById    String       @db.Uuid
+  awaitingUserId String?      @db.Uuid
+  activatedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+
+  members         CoupleMember[]
+  interactions    Interaction[]
+  events          SharedEvent[]
+  togetherSessions TogetherSession[]
+  letters         Letter[]
+  drawings        Drawing[]
+  memories        Memory[]
+  albums          MemoryAlbum[]
+  room            Room?
+  pet             Pet?
+  calendarEvents  CalendarEvent[]
+  inventory       InventoryItem[]
+
+  @@index([status])
+}
+
+/// One user may only be in one non-deleted couple. Enforced in code and by a partial
+/// unique index (see migration: couple_member_one_active_per_user).
+model CoupleMember {
+  id       String    @id @default(uuid()) @db.Uuid
+  coupleId String    @db.Uuid
+  couple   Couple    @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  userId   String    @db.Uuid
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+
+  @@unique([coupleId, userId])
+  @@index([userId])
+}
+
+model CoupleInvitation {
+  id        String    @id @default(uuid()) @db.Uuid
+  code      String    @unique
+  inviterId String    @db.Uuid
+  inviter   User      @relation("InvitationInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  usedById  String?   @db.Uuid
+  usedBy    User?     @relation("InvitationUsedBy", fields: [usedById], references: [id], onDelete: SetNull)
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([inviterId])
+}
+
+model Presence {
+  userId      String      @id @db.Uuid
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  online      Boolean     @default(false)
+  device      DeviceKind?
+  lastSeenAt  DateTime?
+  connectedAt DateTime?
+  updatedAt   DateTime    @updatedAt
+}
+
+model Activity {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source    ActivitySource
+  kind      String
+  label     String
+  app       String?
+  startedAt DateTime       @default(now())
+  expiresAt DateTime?
+  endedAt   DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([userId, source, endedAt])
+}
+
+model ActivityPreference {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appIdentifier String
+  hidden        Boolean  @default(true)
+  customLabel   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, appIdentifier])
+}
+
+model MoodEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mood      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Interaction {
+  id         String   @id @default(uuid()) @db.Uuid
+  coupleId   String   @db.Uuid
+  couple     Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  fromUserId String   @db.Uuid
+  fromUser   User     @relation("InteractionFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId   String   @db.Uuid
+  toUser     User     @relation("InteractionTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  type       String
+  createdAt  DateTime @default(now())
+
+  @@index([coupleId, createdAt])
+}
+
+/// "Little moments" shown on the dashboard.
+model SharedEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  coupleId  String   @db.Uuid
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  kind      String
+  text      String
+  actorId   String?  @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@index([coupleId, createdAt])
+}
+
+model TogetherSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  coupleId  String    @db.Uuid
+  couple    Couple    @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  kind      String    @default("online")
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  @@index([coupleId, startedAt])
+}
+
+// ---------- Later phases (modelled now, used later) ----------
+
+model Letter {
+  id          String             @id @default(uuid()) @db.Uuid
+  coupleId    String             @db.Uuid
+  couple      Couple             @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  authorId    String             @db.Uuid
+  recipientId String             @db.Uuid
+  kind        String             @default("letter") // letter | open_when_miss | open_when_sad | ...
+  title       String?
+  body        String
+  isDraft     Boolean            @default(true)
+  sentAt      DateTime?
+  deliverAt   DateTime?
+  readAt      DateTime?
+  favorite    Boolean            @default(false)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  deletedAt   DateTime?
+  attachments LetterAttachment[]
+
+  @@index([coupleId, recipientId, deliverAt])
+}
+
+model LetterAttachment {
+  id         String   @id @default(uuid()) @db.Uuid
+  letterId   String   @db.Uuid
+  letter     Letter   @relation(fields: [letterId], references: [id], onDelete: Cascade)
+  kind       String   // image | drawing | voice
+  storageKey String
+  mimeType   String
+  sizeBytes  Int
+  drawingId  String?  @db.Uuid
+  createdAt  DateTime @default(now())
+
+  @@index([letterId])
+}
+
+model Drawing {
+  id         String             @id @default(uuid()) @db.Uuid
+  coupleId   String             @db.Uuid
+  couple     Couple             @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  title      String?
+  snapshotKey String?
+  width      Int                @default(1600)
+  height     Int                @default(1000)
+  createdById String            @db.Uuid
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  deletedAt  DateTime?
+  operations DrawingOperation[]
+
+  @@index([coupleId, createdAt])
+}
+
+model DrawingOperation {
+  id        String   @id @default(uuid()) @db.Uuid
+  drawingId String   @db.Uuid
+  drawing   Drawing  @relation(fields: [drawingId], references: [id], onDelete: Cascade)
+  authorId  String   @db.Uuid
+  seq       Int
+  op        Json
+  createdAt DateTime @default(now())
+
+  @@unique([drawingId, seq])
+}
+
+model MemoryAlbum {
+  id        String    @id @default(uuid()) @db.Uuid
+  coupleId  String    @db.Uuid
+  couple    Couple    @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  title     String
+  coverKey  String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  memories  Memory[]
+
+  @@index([coupleId])
+}
+
+model Memory {
+  id          String       @id @default(uuid()) @db.Uuid
+  coupleId    String       @db.Uuid
+  couple      Couple       @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  albumId     String?      @db.Uuid
+  album       MemoryAlbum? @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  authorId    String       @db.Uuid
+  kind        String       // photo | screenshot | drawing | note | voice | date | moment
+  title       String?
+  description String?
+  storageKey  String?
+  happenedOn  DateTime?
+  placeName   String?
+  lat         Float?
+  lng         Float?
+  favorite    Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
+
+  @@index([coupleId, happenedOn])
+}
+
+model Room {
+  id          String     @id @default(uuid()) @db.Uuid
+  coupleId    String     @unique @db.Uuid
+  couple      Couple     @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  wallpaper   String     @default("cream")
+  floor       String     @default("oak")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  items       RoomItem[]
+}
+
+model RoomItem {
+  id        String    @id @default(uuid()) @db.Uuid
+  roomId    String    @db.Uuid
+  room      Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  itemKey   String
+  x         Float
+  y         Float
+  z         Int       @default(0)
+  rotation  Float     @default(0)
+  variant   String?
+  placedById String   @db.Uuid
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([roomId])
+}
+
+model InventoryItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  coupleId   String   @db.Uuid
+  couple     Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  itemKey    String
+  quantity   Int      @default(1)
+  source     String   // starter | occasion | activity | gift
+  unlockedAt DateTime @default(now())
+
+  @@unique([coupleId, itemKey])
+}
+
+model Pet {
+  id          String           @id @default(uuid()) @db.Uuid
+  coupleId    String           @unique @db.Uuid
+  couple      Couple           @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  name        String           @default("Mochi")
+  species     String           @default("duckling")
+  happiness   Int              @default(80)
+  accessory   String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  interactions PetInteraction[]
+}
+
+model PetInteraction {
+  id        String   @id @default(uuid()) @db.Uuid
+  petId     String   @db.Uuid
+  pet       Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  userId    String   @db.Uuid
+  kind      String   // feed | play | pet | sleep
+  createdAt DateTime @default(now())
+
+  @@index([petId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model CalendarEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  coupleId    String    @db.Uuid
+  couple      Couple    @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  createdById String    @db.Uuid
+  kind        String    // birthday | anniversary | plan | important
+  title       String
+  date        DateTime
+  allDay      Boolean   @default(true)
+  recurring   String?   // yearly
+  remindAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([coupleId, date])
+}
+
+model Device {
+  id          String     @id @default(uuid()) @db.Uuid
+  userId      String     @db.Uuid
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        DeviceKind
+  name        String
+  platform    String?
+  tokenHash   String     @unique
+  lastSeenAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime   @default(now())
+
+  @@index([userId])
+}
+
+model ConnectedIntegration {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider     String    // spotify | ...
+  externalId   String?
+  scopes       String[]
+  encryptedTokens String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  revokedAt    DateTime?
+
+  @@unique([userId, provider])
+}
