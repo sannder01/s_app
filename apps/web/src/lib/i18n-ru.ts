@@ -180,4 +180,19 @@ export const RU: Record<string, string> = {
   "Check that the app shows the same code. It will share which game or app is open, never screenshots or what you type":
     "Проверь, что в программе тот же код. Она будет показывать, какая игра или программа открыта, но никогда не делает скриншоты и не видит, что ты печатаешь",
   "Connect": "Подключить",
+  // room
+  "Walls & floor": "Стены и пол", "Add": "Добавить", "Done": "Готово", "Decorate": "Обустроить",
+  "An empty room, for now": "Пока пустая комната", "Press \"Decorate\" and bring in a bed, a lamp, a plant…": "Нажми «Обустроить» и принеси кровать, лампу, цветок…",
+  "Flip": "Отразить", "Bring forward": "Вперёд", "Send back": "Назад", "Remove": "Убрать",
+  "Drag things around. Changes show up for both of you right away": "Перетаскивай предметы. Изменения сразу видны вам обоим",
+  "Everything here is free. What one of you changes, the other sees in a few seconds": "Здесь всё бесплатно. Что меняет один, другой видит через пару секунд",
+  "Add to the room": "Добавить в комнату", "On the wall": "На стену", "Wallpaper": "Обои", "Floor": "Пол",
+  "Couldn't move it": "Не получилось передвинуть", "Couldn't add it": "Не получилось добавить", "Couldn't remove it": "Не получилось убрать",
+  "Bed": "Кровать", "Sofa": "Диван", "Armchair": "Кресло", "Desk": "Стол с компьютером", "Floor lamp": "Торшер", "Monstera": "Монстера",
+  "Cactus": "Кактус", "Bookshelf": "Книжная полка", "Rug": "Коврик", "Bean bag": "Кресло-мешок", "Coffee table": "Столик", "TV": "Телевизор",
+  "Window": "Окно", "Heart frame": "Рамка с сердечком", "Moon poster": "Постер с луной", "Wall shelf": "Полочка", "String lights": "Гирлянда",
+  "Clock": "Часы", "Mirror": "Зеркало", "Hanging plant": "Подвесной цветок", "Cork board": "Пробковая доска", "Painting": "Картина",
+  "Neon heart": "Неоновое сердце", "Calendar": "Календарь",
+  "Cream": "Кремовые", "Blush": "Розовые", "Sage": "Шалфей", "Lavender": "Лаванда", "Night": "Ночные", "Stripes": "Полоски",
+  "Oak": "Дуб", "Walnut": "Орех", "Tiles": "Плитка", "Carpet": "Ковролин",
 };

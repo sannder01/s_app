@@ -137,3 +137,40 @@ export interface ServerToClientEvents {
 export interface ClientToServerEvents {
   "presence:ping": (p: { device: DeviceKind }) => void;
 }
+
+// ---------- Our Room ----------
+export type RoomItemPlace = "floor" | "rug" | "wall";
+/** Catalog of everything that can go in the room. Everything is free. `w` = width in % of the room. */
+export const ROOM_CATALOG = {
+  bed: { place: "floor", w: 30 }, sofa: { place: "floor", w: 25 }, armchair: { place: "floor", w: 14 }, desk: { place: "floor", w: 22 },
+  floor_lamp: { place: "floor", w: 8 }, monstera: { place: "floor", w: 13 }, cactus: { place: "floor", w: 6 }, bookshelf: { place: "floor", w: 14 },
+  rug: { place: "rug", w: 34 }, beanbag: { place: "floor", w: 12 }, coffee_table: { place: "floor", w: 12 }, tv: { place: "floor", w: 14 },
+  window: { place: "wall", w: 18 }, heart_frame: { place: "wall", w: 9 }, poster: { place: "wall", w: 10 }, wall_shelf: { place: "wall", w: 16 },
+  string_lights: { place: "wall", w: 30 }, clock: { place: "wall", w: 7 }, mirror: { place: "wall", w: 9 }, hanging_plant: { place: "wall", w: 9 },
+  corkboard: { place: "wall", w: 14 }, landscape: { place: "wall", w: 13 }, neon_heart: { place: "wall", w: 10 }, calendar: { place: "wall", w: 7 },
+} as const satisfies Record<string, { place: RoomItemPlace; w: number }>;
+export type RoomItemKey = keyof typeof ROOM_CATALOG;
+export const ROOM_ITEM_KEYS = Object.keys(ROOM_CATALOG) as RoomItemKey[];
+export const WALLPAPERS = ["cream", "blush", "sage", "lavender", "night", "stripes"] as const;
+export const FLOORS = ["oak", "walnut", "tiles", "carpet"] as const;
+export type Wallpaper = (typeof WALLPAPERS)[number];
+export type Floor = (typeof FLOORS)[number];
+/** Wall occupies y 0..WALL_LINE of the room, floor the rest (percent of room height). */
+export const WALL_LINE = 60;
+
+export interface RoomItemView {
+  id: string;
+  itemKey: RoomItemKey;
+  x: number;        // 0..100, horizontal centre
+  y: number;        // 0..100, bottom edge (wall items: 6..WALL_LINE, floor items: WALL_LINE..100)
+  z: number;        // tie-breaker within the same depth
+  flipped: boolean;
+  placedById: string;
+  updatedAt: string;
+}
+export interface RoomView {
+  wallpaper: Wallpaper;
+  floor: Floor;
+  items: RoomItemView[];
+  updatedAt: string; // newest change: clients can skip re-render when unchanged
+}
