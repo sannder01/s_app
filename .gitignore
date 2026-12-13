@@ -10,3 +10,6 @@ apps/realtime/dist
 codex-*.log
 pg.log
 packages/db/src/generated
+
+.vercel
+.env*

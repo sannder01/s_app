@@ -9,7 +9,6 @@ import { InteractionBar } from "@/components/world/interaction-bar";
 import { Moments } from "@/components/world/moments";
 import { MoodPicker, StatusSheet } from "@/components/world/status-sheet";
 import { useWorld } from "@/components/world/use-world";
-import { useRealtimeEvent } from "@/lib/realtime";
 import { formatMinutes } from "@/lib/time";
 
 function greeting() {
@@ -18,16 +17,21 @@ function greeting() {
 }
 
 export default function WorldPage() {
-  const { world, error, reload, patchMember } = useWorld();
+  const { world, error, reload, patchMember, incoming } = useWorld();
   const [statusOpen, setStatusOpen] = useState(false);
   const [reacting, setReacting] = useState<string | null>(null);
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 30_000); return () => clearInterval(t); }, []);
 
-  useRealtimeEvent("interaction:new", (i) => {
-    const target = world && (i.fromUserId === world.me.user.id ? world.partner.user.id : world.me.user.id);
-    if (target) { setReacting(target); setTimeout(() => setReacting(null), 700); }
-  });
+  const meId = world?.me.user.id;
+  const partnerId = world?.partner.user.id;
+  useEffect(() => {
+    if (!incoming || !meId || !partnerId) return;
+    // the receiver's character hops
+    setReacting(incoming.fromUserId === meId ? partnerId : meId);
+    const t = setTimeout(() => setReacting(null), 700);
+    return () => clearTimeout(t);
+  }, [incoming, meId, partnerId]);
 
   if (error && !world) {
     return (

@@ -160,6 +160,8 @@ model Presence {
   device      DeviceKind?
   lastSeenAt  DateTime?
   connectedAt DateTime?
+  /// last HTTP heartbeat (polling transport); online if recent even without a socket
+  heartbeatAt DateTime?
   updatedAt   DateTime    @updatedAt
 }
 

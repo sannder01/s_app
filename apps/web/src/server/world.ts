@@ -1,6 +1,6 @@
 import "server-only";
 import { db, type Couple, type User } from "@little-us/db";
-import type { MemberState, Mood, WorldView } from "@little-us/shared";
+import type { InteractionType, MemberState, Mood, WorldView } from "@little-us/shared";
 import { currentActivity } from "./activity";
 import { coupleView, momentView, presenceView, userView } from "./views";
 
@@ -28,12 +28,13 @@ function startOfTodayUtc() {
 export async function buildWorld(user: User, couple: Couple, partner: User): Promise<WorldView> {
   const today = startOfTodayUtc();
   const now = new Date();
-  const [me, them, sessions, interactionsToday, events] = await Promise.all([
+  const [me, them, sessions, interactionsToday, events, recent] = await Promise.all([
     member(user, true),
     member(partner, false),
     db.togetherSession.findMany({ where: { coupleId: couple.id, OR: [{ endedAt: null }, { endedAt: { gt: today } }] } }),
     db.interaction.count({ where: { coupleId: couple.id, createdAt: { gte: today } } }),
     db.sharedEvent.findMany({ where: { coupleId: couple.id }, orderBy: { createdAt: "desc" }, take: 8 }),
+    db.interaction.findMany({ where: { coupleId: couple.id, createdAt: { gt: new Date(now.getTime() - 120_000) } }, orderBy: { createdAt: "desc" }, take: 10 }),
   ]);
   const togetherMs = sessions.reduce((sum, s) => {
     const start = Math.max(s.startedAt.getTime(), today.getTime());
@@ -51,5 +52,7 @@ export async function buildWorld(user: User, couple: Couple, partner: User): Pro
       interactionsToday,
     },
     moments: events.map(momentView),
+    recentInteractions: recent.map((i) => ({ id: i.id, fromUserId: i.fromUserId, type: i.type as InteractionType, createdAt: i.createdAt.toISOString() })),
+    serverTime: now.toISOString(),
   };
 }

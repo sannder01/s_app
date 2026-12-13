@@ -1,11 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { InteractionType } from "@little-us/shared";
-import { useRealtimeEvent } from "@/lib/realtime";
 import { useSession } from "@/lib/session";
 import { Character } from "@/components/character/character";
 import { INTERACTION_META } from "./interactions";
+import { useWorld } from "./use-world";
 
 /** Full-screen, gentle animation when the partner sends a hug/kiss/heart/wave. */
 export function InteractionOverlay() {
@@ -14,12 +14,15 @@ export function InteractionOverlay() {
   const me = session?.user?.id;
   const partner = session?.partner;
 
-  useRealtimeEvent("interaction:new", (i) => {
-    if (i.fromUserId === me) return;
+  const { incoming } = useWorld();
+  useEffect(() => {
+    const i = incoming;
+    if (!i || i.fromUserId === me) return;
     setCurrent({ id: i.id, type: i.type });
     if ("vibrate" in navigator) navigator.vibrate?.(40);
-    setTimeout(() => setCurrent((c) => (c?.id === i.id ? null : c)), 3200);
-  });
+    const t = setTimeout(() => setCurrent((c) => (c?.id === i.id ? null : c)), 3200);
+    return () => clearTimeout(t);
+  }, [incoming, me]);
 
   const meta = current ? INTERACTION_META[current.type] : null;
   return (

@@ -28,12 +28,12 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     let s: LUSocket | null = null;
     (async () => {
       try {
-        const { token, url } = await api.get<{ token: string; url: string }>("/api/realtime/token");
-        if (cancelled) return;
+        const { token, url } = await api.get<{ token: string | null; url: string | null }>("/api/realtime/token");
+        if (cancelled || !token || !url) return; // no realtime server: the app polls instead
         s = io(url, {
           auth: async (cb) => {
             // fetch a fresh short-lived token on every (re)connect
-            try { cb({ token: (await api.get<{ token: string }>("/api/realtime/token")).token }); }
+            try { cb({ token: (await api.get<{ token: string | null }>("/api/realtime/token")).token ?? token }); }
             catch { cb({ token }); }
           },
           transports: ["websocket", "polling"],

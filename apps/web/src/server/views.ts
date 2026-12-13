@@ -1,5 +1,6 @@
 import "server-only";
 import type { Activity, Couple, Presence, User } from "@little-us/db";
+import { isOnline } from "./presence";
 import type {
   ActivityKind, ActivityView, CharacterKind, CoupleView, MeView, MomentView, PresenceView, UserView,
 } from "@little-us/shared";
@@ -38,9 +39,10 @@ export function activityView(a: Activity): ActivityView {
 export function presenceView(p: Presence | null, owner: User, viewerIsOwner: boolean): PresenceView {
   const hideOnline = !viewerIsOwner && owner.hideOnlineStatus;
   const hideSeen = !viewerIsOwner && (owner.hideLastSeen || owner.hideOnlineStatus);
+  const online = isOnline(p);
   return {
-    online: hideOnline ? false : !!p?.online,
-    device: hideOnline ? null : (p?.online ? p.device : null) ?? null,
+    online: hideOnline ? false : online,
+    device: hideOnline ? null : (online ? p?.device : null) ?? null,
     lastSeenAt: hideSeen ? null : p?.lastSeenAt?.toISOString() ?? null,
   };
 }

@@ -91,6 +91,8 @@ export interface WorldView {
     interactionsToday: number;
   };
   moments: MomentView[];           // newest first, max 8
+  recentInteractions: InteractionView[]; // last 2 minutes, newest first (lets polling clients animate them)
+  serverTime: string;
 }
 
 export interface SessionView {

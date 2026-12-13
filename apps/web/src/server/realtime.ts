@@ -8,6 +8,7 @@ type Payload<E extends Event> = Parameters<ServerToClientEvents[E]>[0];
 
 /** Fire-and-forget push through the realtime server. Never throws: the API must work without it. */
 export async function emit<E extends Event>(target: { coupleId?: string; userIds?: string[] }, event: E, payload: Payload<E>) {
+  if (!env.realtimeEnabled()) return;
   try {
     await fetch(`${env.realtimeInternalUrl()}/internal/emit`, {
       method: "POST",

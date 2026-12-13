@@ -10,8 +10,12 @@ function need(name: string, devFallback: string): string {
 
 export const env = {
   dev,
-  appUrl: () => need("APP_URL", "http://localhost:3000"),
+  appUrl: () =>
+    process.env.APP_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : need("APP_URL", "http://localhost:3000")),
   realtimeJwtSecret: () => need("REALTIME_JWT_SECRET", "dev-realtime-jwt-secret-change-me"),
+  /** The Socket.IO server is optional: without it clients fall back to polling + heartbeats. */
+  realtimeEnabled: () => !!process.env.NEXT_PUBLIC_REALTIME_URL || dev,
   realtimeInternalUrl: () => need("REALTIME_INTERNAL_URL", "http://localhost:4000"),
   realtimeInternalSecret: () => need("REALTIME_INTERNAL_SECRET", "dev-internal-secret-change-me"),
   realtimePublicUrl: () => need("NEXT_PUBLIC_REALTIME_URL", "http://localhost:4000"),
