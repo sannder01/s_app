@@ -48,8 +48,10 @@ export function Moments({ items, meId, partnerName }: { items: MomentView[]; meI
           return (
             <motion.li key={m.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3 rounded-2xl px-2 py-2.5">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bg-2"><Icon className="size-4 text-ink-2" /></span>
-              <p className="min-w-0 flex-1 text-[14px] leading-snug">{momentText(t, m, meId, partnerName)}</p>
-              <span className="shrink-0 text-[12px] text-ink-3">{timeAgo(t, m.createdAt)}</span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+                <p className="min-w-0 flex-1 text-[14px] leading-snug">{momentText(t, m, meId, partnerName)}</p>
+                <span className="shrink-0 text-[12px] text-ink-3">{timeAgo(t, m.createdAt)}</span>
+              </div>
             </motion.li>
           );
         })}

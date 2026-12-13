@@ -14,11 +14,11 @@ function Bubble({ m }: { m: MemberState }) {
   const Icon = a ? ACTIVITY_META[a.kind].icon : null;
   return (
     <motion.div layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-      className="absolute left-1/2 top-0 z-10 flex max-w-[92%] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-surface py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold shadow-float">
+      className="absolute left-1/2 top-0 z-10 flex w-max max-w-[98%] -translate-x-1/2 items-center gap-1.5 rounded-[20px] bg-surface py-1.5 pl-1.5 pr-3 text-[12px] font-semibold leading-tight shadow-float sm:max-w-[92%] sm:gap-2 sm:whitespace-nowrap sm:rounded-full sm:pr-3.5 sm:text-[13px]">
       <span className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: a ? ACTIVITY_META[a.kind].tone : "var(--bg-2)" }}>
         {Icon ? <Icon className="size-3.5 text-ink" /> : <span className={cn("size-2 rounded-full", m.presence.online ? "bg-[#7fb07a]" : "bg-ink-3")} />}
       </span>
-      <span className="truncate">{a ? activityText(t, a) : m.presence.online ? t("Just around") : t("Away")}</span>
+      <span className="line-clamp-2 min-w-0 break-words sm:truncate">{a ? activityText(t, a) : m.presence.online ? t("Just around") : t("Away")}</span>
     </motion.div>
   );
 }

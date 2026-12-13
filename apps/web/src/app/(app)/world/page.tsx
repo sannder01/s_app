@@ -86,9 +86,9 @@ export default function WorldPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <Card className="p-5">
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="font-display text-[22px]">{t("Your little moments")}</h2>
-            {stats.interactionsToday > 0 && <span className="text-[12px] text-ink-3">{t("{n} today", { n: stats.interactionsToday })}</span>}
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-[20px] leading-tight sm:text-[22px]">{t("Your little moments")}</h2>
+            {stats.interactionsToday > 0 && <span className="shrink-0 whitespace-nowrap text-[12px] text-ink-3">{t("{n} today", { n: stats.interactionsToday })}</span>}
           </div>
           <Moments items={moments} meId={me.user.id} partnerName={partner.user.displayName} />
         </Card>
