@@ -75,7 +75,7 @@ export function RoomScene({ room, me, partner, editing, selectedId, onSelect, on
     }
   }
 
-  const charW = width * 0.13;
+  const charW = width * 0.17;
   const people = [
     { m: me, x: 40, y: 93, mirrored: false },
     { m: partner, x: 60, y: 93, mirrored: true },

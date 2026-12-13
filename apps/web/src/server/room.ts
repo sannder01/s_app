@@ -22,7 +22,7 @@ export function roomItemView(i: RoomItem): RoomItemView {
 
 /** A first arrangement, so a new room never opens empty. Only when the room has never had anything in it. */
 const STARTER: { itemKey: RoomItemKey; x: number; y: number }[] = [
-  { itemKey: "window", x: 50, y: 40 }, { itemKey: "string_lights", x: 50, y: 16 }, { itemKey: "heart_frame", x: 20, y: 40 },
+  { itemKey: "window", x: 50, y: 40 }, { itemKey: "string_lights", x: 50, y: 22 }, { itemKey: "heart_frame", x: 20, y: 40 },
   { itemKey: "rug", x: 50, y: 97 }, { itemKey: "bed", x: 20, y: 82 }, { itemKey: "floor_lamp", x: 6, y: 76 },
   { itemKey: "monstera", x: 88, y: 80 }, { itemKey: "beanbag", x: 78, y: 94 },
 ];
