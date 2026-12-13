@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/card";
 import { homeFor, useSession } from "@/lib/session";
 import { InteractionOverlay } from "@/components/world/interaction-overlay";
 import { WorldProvider } from "@/components/world/use-world";
+import { resyncPush } from "@/lib/pwa";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { session, loading } = useSession();
@@ -17,6 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (loading || !session) return;
     if (!ready) router.replace(session.user ? homeFor(session) : `/login?next=${encodeURIComponent(path)}`);
   }, [loading, session, ready, router, path]);
+  useEffect(() => { if (ready) void resyncPush(); }, [ready]);
 
   return (
     <div className="glow-bg min-h-dvh">

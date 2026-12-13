@@ -16,6 +16,7 @@ import { useTheme, type ThemePref } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { CHARACTER_META } from "@/lib/characters";
 import { cn } from "@/lib/cn";
+import { InstallGuide, PushToggle } from "@/components/app/install-push";
 import { LOCALES, useLocale, useT } from "@/lib/i18n";
 
 function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
@@ -119,6 +120,12 @@ export default function SettingsPage() {
             </button>
           ))}
         </div>
+      </Section>
+
+      <Section id="app" title={t("App & notifications")}>
+        <InstallGuide />
+        <div className="my-5 h-px bg-line" />
+        <PushToggle />
       </Section>
 
       <Section title={t("Privacy")}>

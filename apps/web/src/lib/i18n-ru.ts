@@ -195,4 +195,22 @@ export const RU: Record<string, string> = {
   "Neon heart": "Неоновое сердце", "Calendar": "Календарь",
   "Cream": "Кремовые", "Blush": "Розовые", "Sage": "Шалфей", "Lavender": "Лаванда", "Night": "Ночные", "Stripes": "Полоски",
   "Oak": "Дуб", "Walnut": "Орех", "Tiles": "Плитка", "Carpet": "Ковролин",
+  // app install + push
+  "App & notifications": "Приложение и уведомления", "Little Us is installed on this device": "Little Us установлен на этом устройстве",
+  "Put Little Us on your home screen: it opens like a real app, full screen, and can send you notifications":
+    "Добавь Little Us на домашний экран: он будет открываться как настоящее приложение, на весь экран, и сможет присылать уведомления",
+  "Install app": "Установить приложение", "Open this site in Safari": "Открой этот сайт в Safari", "Tap Share": "Нажми «Поделиться»",
+  "at the bottom of the screen": "внизу экрана", "Choose": "Выбери", "Add to Home Screen": "На экран «Домой»",
+  "Open Little Us from the home screen and turn on notifications": "Открой Little Us с домашнего экрана и включи уведомления",
+  "Open the browser menu": "Открой меню браузера", "Add to Home screen": "Добавить на главный экран", "Install Little Us": "Установить Little Us",
+  "Open Little Us from there next time": "В следующий раз открывай Little Us оттуда",
+  "This browser can't show notifications from websites": "Этот браузер не умеет показывать уведомления от сайтов",
+  "On iPhone, notifications work after you add Little Us to the home screen (see above)": "На iPhone уведомления работают после добавления Little Us на домашний экран (см. выше)",
+  "Notifications are blocked for this site. Allow them in the browser's site settings": "Уведомления для сайта заблокированы. Разреши их в настройках сайта в браузере",
+  "Notifications on this device": "Уведомления на этом устройстве", "Hugs, kisses and invites, even when Little Us is closed": "Обнимашки, поцелуи и приглашения, даже когда Little Us закрыт",
+  "Turn off": "Выключить", "Turn on": "Включить", "Notifications are on": "Уведомления включены",
+  "Add Little Us to your home screen": "Добавь Little Us на домашний экран",
+  "Then it opens like an app and can notify you. Settings → App shows how": "Тогда он откроется как приложение и сможет присылать уведомления. Как это сделать — в настройках",
+  "Get hugs as notifications": "Получай обнимашки уведомлениями", "So you don't miss a hug when the app is closed": "Чтобы не пропустить обнимашку, когда приложение закрыто",
+  "How": "Как",
 };

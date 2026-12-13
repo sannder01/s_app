@@ -10,6 +10,7 @@ import { Moments } from "@/components/world/moments";
 import { MoodPicker, StatusSheet } from "@/components/world/status-sheet";
 import { useWorld } from "@/components/world/use-world";
 import { formatMinutes } from "@/lib/time";
+import { NotifyBanner } from "@/components/app/install-push";
 import { useT, type T } from "@/lib/i18n";
 
 function greeting(t: T) {
@@ -69,6 +70,8 @@ export default function WorldPage() {
           {stats.togetherMinutesToday > 0 && <p><span className="font-bold text-ink">{formatMinutes(t, stats.togetherMinutesToday)}</span> {t("together today")}</p>}
         </div>
       </header>
+
+      <NotifyBanner />
 
       <Stage me={me} partner={partner} reacting={reacting} />
 

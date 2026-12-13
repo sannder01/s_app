@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { db, Prisma } from "@little-us/db";
+import { sendPush } from "@/server/push";
 import { requireUser } from "@/server/auth";
 import { membershipOf, sessionView } from "@/server/couple";
 import { errors, ok, route } from "@/server/http";
@@ -44,5 +46,10 @@ export const POST = route(async (_req: Request, ctx: { params: Promise<{ code: s
     throw e;
   }
   void emit({ userIds: [inv.inviterId, user.id] }, "couple:update", { coupleId });
+  after(() => sendPush(inv.inviterId, {
+    en: { title: "Little Us", body: `${user.displayName} opened your invite. Say yes to connect` },
+    ru: { title: "Little Us", body: `${user.displayName} открывает твоё приглашение. Подтверди, чтобы соединиться` },
+    url: "/connect",
+  }));
   return ok(await sessionView(user));
 });

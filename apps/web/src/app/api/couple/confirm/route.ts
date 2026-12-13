@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { db } from "@little-us/db";
+import { sendPush } from "@/server/push";
 import { requireUser } from "@/server/auth";
 import { addMoment, membershipOf, sessionView } from "@/server/couple";
 import { errors, ok, route } from "@/server/http";
@@ -20,6 +22,12 @@ export const POST = route(async () => {
     const moment = await addMoment(m.couple.id, "joined", "Your little world was created");
     const ids = m.couple.members.map((x) => x.userId);
     void emit({ userIds: ids }, "couple:update", { coupleId: m.couple.id });
+    const other = ids.find((id) => id !== user.id);
+    if (other) after(() => sendPush(other, {
+      en: { title: "Little Us", body: `${user.displayName} said yes. Your little world is ready` },
+      ru: { title: "Little Us", body: `${user.displayName} говорит «да». Ваш маленький мир готов` },
+      url: "/world",
+    }));
     void emit({ coupleId: m.couple.id }, "moment:new", { id: moment.id, kind: "joined", text: moment.text, actorId: null, data: null, createdAt: moment.createdAt.toISOString() });
   }
   return ok(await sessionView(user));
