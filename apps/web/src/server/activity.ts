@@ -16,7 +16,7 @@ export async function currentActivity(owner: User, viewerIsOwner: boolean): Prom
   if (manual) return activityView(manual);
   if (!owner.shareAutoActivity && !viewerIsOwner) return null;
   const auto = await db.activity.findFirst({
-    where: { userId: owner.id, source: "auto", endedAt: null },
+    where: { userId: owner.id, source: "auto", endedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
     orderBy: { startedAt: "desc" },
   });
   return auto ? activityView(auto) : null;

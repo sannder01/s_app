@@ -162,4 +162,22 @@ export const RU: Record<string, string> = {
   // time
   "just now": "только что", "{n} min ago": "{n} мин назад", "{n} h ago": "{n} ч назад", "yesterday": "вчера", "{n} {days} ago": "{n} {days} назад",
   "just started": "только что", "for {d}": "уже {d}", "{n} min": "{n} мин", "{n} h": "{n} ч", "{h} h {m} min": "{h} ч {m} мин",
+  // desktop companion
+  "Playing {app}": "Играю в {app}", "Coding in {app}": "Пишу код в {app}", "Working in {app}": "Работаю в {app}", "Watching {app}": "Смотрю {app}",
+  "Little Us for Windows": "Little Us для Windows",
+  "A small app that sits in the tray and shows things like \"Playing Deadlock\" or \"Coding in VS Code\" without you lifting a finger":
+    "Маленькая программа в трее, которая сама показывает «Играю в Deadlock» или «Пишу код в VS Code»",
+  "Active {when}": "Активен {when}", "Not active yet": "Ещё не подключался", "Disconnect {name}": "Отключить {name}",
+  "Computer disconnected": "Компьютер отключён", "Download for Windows": "Скачать для Windows", "Download again": "Скачать ещё раз",
+  "Run LittleUs.exe. If Windows warns you, press \"More info\" → \"Run anyway\": the app isn't signed yet":
+    "Запусти LittleUs.exe. Если Windows ругается, нажми «Подробнее» → «Выполнить в любом случае»: у программы пока нет подписи",
+  "It opens this site with a code. Press \"Connect\"": "Она откроет этот сайт с кодом. Нажми «Подключить»",
+  "Done. Pause or quit from the tray icon next to the clock": "Готово. Пауза и выход через значок в трее возле часов",
+  "Turn off \"Share automatic activity\" in settings to keep it to yourself": "Выключи «Делиться автоматическим статусом» в настройках, если хочешь оставить это при себе",
+  "Open this page from the Little Us app on your computer": "Открой эту страницу из программы Little Us на компьютере",
+  "Computer connected": "Компьютер подключён", "You can close this tab. The app now sits in the tray next to the clock": "Вкладку можно закрыть. Программа теперь живёт в трее возле часов",
+  "Go to our world": "В наш мир", "Connect this computer?": "Подключить этот компьютер?",
+  "Check that the app shows the same code. It will share which game or app is open, never screenshots or what you type":
+    "Проверь, что в программе тот же код. Она будет показывать, какая игра или программа открыта, но никогда не делает скриншоты и не видит, что ты печатаешь",
+  "Connect": "Подключить",
 };

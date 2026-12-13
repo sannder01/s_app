@@ -55,32 +55,32 @@ model User {
   updatedAt         DateTime       @updatedAt
   deletedAt         DateTime?
 
-  sessions          Session[]
-  resetTokens       PasswordResetToken[]
-  memberships       CoupleMember[]
-  invitations       CoupleInvitation[]    @relation("InvitationInviter")
-  usedInvitations   CoupleInvitation[]    @relation("InvitationUsedBy")
-  presence          Presence?
-  activities        Activity[]
-  activityPrefs     ActivityPreference[]
-  moods             MoodEntry[]
-  sentInteractions  Interaction[]         @relation("InteractionFrom")
-  gotInteractions   Interaction[]         @relation("InteractionTo")
-  devices           Device[]
-  notifications     Notification[]
-  integrations      ConnectedIntegration[]
+  sessions         Session[]
+  resetTokens      PasswordResetToken[]
+  memberships      CoupleMember[]
+  invitations      CoupleInvitation[]     @relation("InvitationInviter")
+  usedInvitations  CoupleInvitation[]     @relation("InvitationUsedBy")
+  presence         Presence?
+  activities       Activity[]
+  activityPrefs    ActivityPreference[]
+  moods            MoodEntry[]
+  sentInteractions Interaction[]          @relation("InteractionFrom")
+  gotInteractions  Interaction[]          @relation("InteractionTo")
+  devices          Device[]
+  notifications    Notification[]
+  integrations     ConnectedIntegration[]
 }
 
 model Session {
-  id         String      @id @default(uuid()) @db.Uuid
-  tokenHash  String      @unique
-  userId     String      @db.Uuid
-  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userAgent  String?
-  device     DeviceKind?
-  expiresAt  DateTime
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  id        String      @id @default(uuid()) @db.Uuid
+  tokenHash String      @unique
+  userId    String      @db.Uuid
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent String?
+  device    DeviceKind?
+  expiresAt DateTime
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
 
   @@index([userId])
 }
@@ -107,18 +107,18 @@ model Couple {
   updatedAt      DateTime     @updatedAt
   deletedAt      DateTime?
 
-  members         CoupleMember[]
-  interactions    Interaction[]
-  events          SharedEvent[]
+  members          CoupleMember[]
+  interactions     Interaction[]
+  events           SharedEvent[]
   togetherSessions TogetherSession[]
-  letters         Letter[]
-  drawings        Drawing[]
-  memories        Memory[]
-  albums          MemoryAlbum[]
-  room            Room?
-  pet             Pet?
-  calendarEvents  CalendarEvent[]
-  inventory       InventoryItem[]
+  letters          Letter[]
+  drawings         Drawing[]
+  memories         Memory[]
+  albums           MemoryAlbum[]
+  room             Room?
+  pet              Pet?
+  calendarEvents   CalendarEvent[]
+  inventory        InventoryItem[]
 
   @@index([status])
 }
@@ -271,7 +271,7 @@ model LetterAttachment {
   id         String   @id @default(uuid()) @db.Uuid
   letterId   String   @db.Uuid
   letter     Letter   @relation(fields: [letterId], references: [id], onDelete: Cascade)
-  kind       String   // image | drawing | voice
+  kind       String // image | drawing | voice
   storageKey String
   mimeType   String
   sizeBytes  Int
@@ -282,18 +282,18 @@ model LetterAttachment {
 }
 
 model Drawing {
-  id         String             @id @default(uuid()) @db.Uuid
-  coupleId   String             @db.Uuid
-  couple     Couple             @relation(fields: [coupleId], references: [id], onDelete: Cascade)
-  title      String?
+  id          String             @id @default(uuid()) @db.Uuid
+  coupleId    String             @db.Uuid
+  couple      Couple             @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  title       String?
   snapshotKey String?
-  width      Int                @default(1600)
-  height     Int                @default(1000)
-  createdById String            @db.Uuid
-  createdAt  DateTime           @default(now())
-  updatedAt  DateTime           @updatedAt
-  deletedAt  DateTime?
-  operations DrawingOperation[]
+  width       Int                @default(1600)
+  height      Int                @default(1000)
+  createdById String             @db.Uuid
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  deletedAt   DateTime?
+  operations  DrawingOperation[]
 
   @@index([coupleId, createdAt])
 }
@@ -331,7 +331,7 @@ model Memory {
   albumId     String?      @db.Uuid
   album       MemoryAlbum? @relation(fields: [albumId], references: [id], onDelete: SetNull)
   authorId    String       @db.Uuid
-  kind        String       // photo | screenshot | drawing | note | voice | date | moment
+  kind        String // photo | screenshot | drawing | note | voice | date | moment
   title       String?
   description String?
   storageKey  String?
@@ -348,30 +348,30 @@ model Memory {
 }
 
 model Room {
-  id          String     @id @default(uuid()) @db.Uuid
-  coupleId    String     @unique @db.Uuid
-  couple      Couple     @relation(fields: [coupleId], references: [id], onDelete: Cascade)
-  wallpaper   String     @default("cream")
-  floor       String     @default("oak")
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  items       RoomItem[]
+  id        String     @id @default(uuid()) @db.Uuid
+  coupleId  String     @unique @db.Uuid
+  couple    Couple     @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  wallpaper String     @default("cream")
+  floor     String     @default("oak")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     RoomItem[]
 }
 
 model RoomItem {
-  id        String    @id @default(uuid()) @db.Uuid
-  roomId    String    @db.Uuid
-  room      Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  itemKey   String
-  x         Float
-  y         Float
-  z         Int       @default(0)
-  rotation  Float     @default(0)
-  variant   String?
-  placedById String   @db.Uuid
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  id         String    @id @default(uuid()) @db.Uuid
+  roomId     String    @db.Uuid
+  room       Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  itemKey    String
+  x          Float
+  y          Float
+  z          Int       @default(0)
+  rotation   Float     @default(0)
+  variant    String?
+  placedById String    @db.Uuid
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
 
   @@index([roomId])
 }
@@ -382,22 +382,22 @@ model InventoryItem {
   couple     Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
   itemKey    String
   quantity   Int      @default(1)
-  source     String   // starter | occasion | activity | gift
+  source     String // starter | occasion | activity | gift
   unlockedAt DateTime @default(now())
 
   @@unique([coupleId, itemKey])
 }
 
 model Pet {
-  id          String           @id @default(uuid()) @db.Uuid
-  coupleId    String           @unique @db.Uuid
-  couple      Couple           @relation(fields: [coupleId], references: [id], onDelete: Cascade)
-  name        String           @default("Mochi")
-  species     String           @default("duckling")
-  happiness   Int              @default(80)
-  accessory   String?
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id           String           @id @default(uuid()) @db.Uuid
+  coupleId     String           @unique @db.Uuid
+  couple       Couple           @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  name         String           @default("Mochi")
+  species      String           @default("duckling")
+  happiness    Int              @default(80)
+  accessory    String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
   interactions PetInteraction[]
 }
 
@@ -406,7 +406,7 @@ model PetInteraction {
   petId     String   @db.Uuid
   pet       Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
   userId    String   @db.Uuid
-  kind      String   // feed | play | pet | sleep
+  kind      String // feed | play | pet | sleep
   createdAt DateTime @default(now())
 
   @@index([petId, createdAt])
@@ -431,11 +431,11 @@ model CalendarEvent {
   coupleId    String    @db.Uuid
   couple      Couple    @relation(fields: [coupleId], references: [id], onDelete: Cascade)
   createdById String    @db.Uuid
-  kind        String    // birthday | anniversary | plan | important
+  kind        String // birthday | anniversary | plan | important
   title       String
   date        DateTime
   allDay      Boolean   @default(true)
-  recurring   String?   // yearly
+  recurring   String? // yearly
   remindAt    DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -445,31 +445,43 @@ model CalendarEvent {
 }
 
 model Device {
-  id          String     @id @default(uuid()) @db.Uuid
-  userId      String     @db.Uuid
-  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind        DeviceKind
-  name        String
-  platform    String?
-  tokenHash   String     @unique
-  lastSeenAt  DateTime?
-  revokedAt   DateTime?
-  createdAt   DateTime   @default(now())
+  id         String     @id @default(uuid()) @db.Uuid
+  userId     String     @db.Uuid
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       DeviceKind
+  name       String
+  platform   String?
+  tokenHash  String     @unique
+  lastSeenAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime   @default(now())
 
   @@index([userId])
 }
 
 model ConnectedIntegration {
-  id           String    @id @default(uuid()) @db.Uuid
-  userId       String    @db.Uuid
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  provider     String    // spotify | ...
-  externalId   String?
-  scopes       String[]
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @db.Uuid
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider        String // spotify | ...
+  externalId      String?
+  scopes          String[]
   encryptedTokens String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  revokedAt    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  revokedAt       DateTime?
 
   @@unique([userId, provider])
+}
+
+/// Device-code flow for the desktop companion: the app shows a code, the signed-in user approves it on the web
+model DevicePairing {
+  id             String   @id @default(uuid()) @db.Uuid
+  code           String   @unique
+  pollSecretHash String
+  name           String
+  platform       String?
+  approvedUserId String?  @db.Uuid
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
 }

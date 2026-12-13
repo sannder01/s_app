@@ -49,6 +49,14 @@ export const DURATIONS = [
 
 /** What to show for someone's activity: our own wording for manual statuses, the raw label for custom/auto ones. */
 export function activityText(t: T, a: ActivityView): string {
-  if (a.source === "manual" && a.kind !== "custom") return t(ACTIVITY_META[a.kind].verb);
-  return a.label;
+  if (a.source === "manual") return a.kind === "custom" ? a.label : t(ACTIVITY_META[a.kind].verb);
+  const app = a.app ?? "";
+  switch (a.kind) {
+    case "gaming": return app ? t("Playing {app}", { app }) : t(ACTIVITY_META.gaming.verb);
+    case "coding": return app ? t("Coding in {app}", { app }) : t(ACTIVITY_META.coding.verb);
+    case "working": return app ? t("Working in {app}", { app }) : t(ACTIVITY_META.working.verb);
+    case "watching": return app ? t("Watching {app}", { app }) : t(ACTIVITY_META.watching.verb);
+    case "music": case "browsing": case "away": return t(ACTIVITY_META[a.kind].verb);
+    default: return a.label;
+  }
 }

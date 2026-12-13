@@ -29,6 +29,7 @@ const RU: Record<string, string> = {
   "3–20 letters, numbers or _": "3–20 латинских букв, цифр или _",
   "Tell us your name": "Напиши своё имя",
   "Write your status": "Напиши свой статус",
+  "This code has expired. Start again from the app": "Код устарел. Начни заново в программе",
 };
 
 export function wantsRussian(req: unknown): boolean {

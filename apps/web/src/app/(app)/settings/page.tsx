@@ -108,7 +108,9 @@ export default function SettingsPage() {
             </button>
           ))}
         </div>
-        <p className="mb-2 mt-5 px-1 text-[13px] font-semibold text-ink-2">{t("Language")}</p>
+      </Section>
+
+      <Section title={t("Language")}>
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("Language")}>
           {LOCALES.map((l) => (
             <button key={l.id} role="radio" aria-checked={lang.locale === l.id} onClick={() => lang.setLocale(l.id)}
