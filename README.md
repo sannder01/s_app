@@ -57,10 +57,20 @@ npm run smoke           # 37 end-to-end API checks (auth, couple flow, authoriza
 - Invites are claimed atomically (no double use). Rate limits on auth, invites, interactions, status, mood (in-memory; swap the store for Redis when running several instances).
 - Realtime: short-lived JWT (10 min); the API pushes through a shared-secret internal endpoint; partner presence is filtered by privacy settings on the server.
 
-## Deploy (planned)
-- Web → Vercel (root `apps/web`). Env: all vars from `apps/web/.env.example`.
-- Realtime + Postgres → Railway. Realtime start command `npm run start -w @little-us/realtime`, set `WEB_ORIGIN` to the Vercel URL.
-- Migrations: `npm run migrate:deploy -w @little-us/db` against the production `DATABASE_URL`.
+## Deploy
+Live: **https://little-us-nu.vercel.app** — Vercel project `little-us` (root `apps/web`, region fra1),
+database Neon free tier (fra1) from the Vercel Marketplace. Every push to `main` deploys.
+
+- Without a Socket.IO server (current production) the app polls `/api/world` every 6 s while the tab is
+  visible and sends a presence heartbeat every 25 s. Hugs arrive within a few seconds.
+- To get instant updates later, host `apps/realtime` anywhere with WebSockets (Railway, Render, Fly) and set
+  `NEXT_PUBLIC_REALTIME_URL`, `REALTIME_INTERNAL_URL`, `REALTIME_JWT_SECRET`, `REALTIME_INTERNAL_SECRET` on Vercel.
+  Clients switch to sockets automatically.
+- Migrations: `DATABASE_URL=<Neon unpooled url> npm run migrate:deploy -w @little-us/db`
+  (get the URL with `vercel env pull --environment=production`).
+- `npm run smoke -- https://little-us-nu.vercel.app` runs the API checks against production;
+  `scripts/cleanup-test-users.mts` removes the accounts it creates.
+- Password reset in production needs an email provider (not set up yet): the link is only shown in development.
 
 ## Roadmap
 Phase 2 desktop companion (Tauri/Rust: active window, games, idle, privacy controls) → Phase 3 letters, canvas, notifications → Phase 4 room, pet, gifts → Phase 5 memories, calendar, daily question → Phase 6 polish & deploy.
