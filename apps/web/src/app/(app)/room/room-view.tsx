@@ -61,7 +61,9 @@ export function RoomPageView() {
   async function add(key: RoomItemKey) {
     setCatalog(null);
     setEditing(true);
-    const it = await mutate(() => api.post<RoomItemView>("/api/room/items", { itemKey: key, ...defaultPos(key) }), "Couldn't add it");
+    // a little random sideways offset so several new things don't land exactly on top of each other
+    const pos = defaultPos(key);
+    const it = await mutate(() => api.post<RoomItemView>("/api/room/items", { itemKey: key, ...pos, x: pos.x + (Math.random() - 0.5) * 30 }), "Couldn't add it");
     if (it) { setRoom((r) => r && { ...r, items: [...r.items, it] }); setSelected(it.id); }
   }
 
@@ -112,12 +114,12 @@ export function RoomPageView() {
         </div>
       </header>
 
-      <div className="relative">
+      <div className="relative isolate">
         <RoomScene room={room} me={world.me} partner={world.partner} editing={editing} selectedId={selected}
           onSelect={setSelected} onMove={onMove} onDragState={(d) => { dragging.current = d; }} />
 
         {room.items.length === 0 && !editing && (
-          <div className="pointer-events-none absolute inset-x-0 top-[18%] text-center">
+          <div className="pointer-events-none absolute inset-x-0 top-[18%] z-10 px-4 text-center">
             <p className="font-display text-2xl text-[#5b4a3d]">{t("An empty room, for now")}</p>
             <p className="mt-1 text-[14px] text-[#7a6758]">{t("Press \"Decorate\" and bring in a bed, a lamp, a plant…")}</p>
           </div>
@@ -126,7 +128,7 @@ export function RoomPageView() {
         <AnimatePresence>
           {editing && sel && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}
-              className="absolute inset-x-0 bottom-3 z-[20000] mx-auto flex w-fit items-center gap-1 rounded-full bg-surface/95 p-1.5 shadow-lift backdrop-blur">
+              className="absolute inset-x-0 bottom-3 z-10 mx-auto flex w-fit items-center gap-1 rounded-full bg-surface/95 p-1.5 shadow-lift backdrop-blur">
               <span className="px-3 text-[13px] font-semibold">{t(ROOM_ITEM_NAMES[sel.itemKey])}</span>
               <ToolButton label={t("Flip")} onClick={flip}><FlipHorizontal2 className="size-4" /></ToolButton>
               <ToolButton label={t("Bring forward")} onClick={() => layer("front")}><ArrowUpToLine className="size-4" /></ToolButton>

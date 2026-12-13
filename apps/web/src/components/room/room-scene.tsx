@@ -85,7 +85,7 @@ export function RoomScene({ room, me, partner, editing, selectedId, onSelect, on
     <div
       ref={ref}
       onPointerDown={() => editing && onSelect(null)}
-      className={cn("relative aspect-[4/3] w-full touch-none select-none overflow-hidden rounded-[36px] sm:aspect-[16/10]", editing && "ring-2 ring-rose/60")}
+      className={cn("relative isolate aspect-[4/3] w-full touch-none select-none overflow-hidden rounded-[36px] sm:aspect-[16/10]", editing && "ring-2 ring-rose/60")}
     >
       <div className="absolute inset-x-0 top-0" style={{ height: `${WALL_LINE}%`, background: WALLPAPER_CSS[room.wallpaper].bg }} />
       <div className="absolute inset-x-0 bottom-0" style={{ top: `${WALL_LINE}%`, background: FLOOR_CSS[room.floor].bg }} />
@@ -105,8 +105,8 @@ export function RoomScene({ room, me, partner, editing, selectedId, onSelect, on
             onPointerMove={(e) => move(e, item)}
             onPointerUp={(e) => up(e, item)}
             onPointerCancel={(e) => up(e, item)}
-            className={cn("absolute", editing && "cursor-grab active:cursor-grabbing")}
-            style={{ left: `${item.x}%`, bottom: `${100 - item.y}%`, width: `${w}%`, zIndex: zFor(item.itemKey, item.y, rank.get(item.id) ?? 0), transform: "translateX(-50%)" }}
+            className={cn("absolute touch-none", editing && "cursor-grab active:cursor-grabbing")}
+            style={{ left: `${item.x}%`, bottom: `${100 - item.y}%`, width: `${w}%`, zIndex: editing && selected ? 1_000_000 : zFor(item.itemKey, item.y, rank.get(item.id) ?? 0), transform: "translateX(-50%)" }}
           >
             <Image
               src={roomItemSrc(item.itemKey)} alt="" width={512} height={512} draggable={false}
