@@ -4,10 +4,12 @@ import { Heart } from "lucide-react";
 import type { MemberState } from "@little-us/shared";
 import { Character } from "@/components/character/character";
 import { stateForActivity } from "@/lib/characters";
-import { ACTIVITY_META, MOOD_META } from "@/lib/activities";
+import { ACTIVITY_META, MOOD_META, activityText } from "@/lib/activities";
 import { cn } from "@/lib/cn";
+import { useT } from "@/lib/i18n";
 
 function Bubble({ m }: { m: MemberState }) {
+  const t = useT();
   const a = m.activity;
   const Icon = a ? ACTIVITY_META[a.kind].icon : null;
   return (
@@ -16,12 +18,13 @@ function Bubble({ m }: { m: MemberState }) {
       <span className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: a ? ACTIVITY_META[a.kind].tone : "var(--bg-2)" }}>
         {Icon ? <Icon className="size-3.5 text-ink" /> : <span className={cn("size-2 rounded-full", m.presence.online ? "bg-[#7fb07a]" : "bg-ink-3")} />}
       </span>
-      <span className="truncate">{a ? a.label : m.presence.online ? "Just around" : "Away"}</span>
+      <span className="truncate">{a ? activityText(t, a) : m.presence.online ? t("Just around") : t("Away")}</span>
     </motion.div>
   );
 }
 
 export function Stage({ me, partner, reacting }: { me: MemberState; partner: MemberState; reacting?: string | null }) {
+  const t = useT();
   const together = me.presence.online && partner.presence.online;
   return (
     <div className="relative overflow-hidden rounded-[36px] bg-bg-2">
@@ -41,17 +44,17 @@ export function Stage({ me, partner, reacting }: { me: MemberState; partner: Mem
                 size={260} className="max-w-full !h-auto aspect-square" priority />
             )}
             <div className="mt-1 flex items-center gap-2">
-              <span className="text-[15px] font-bold tracking-tight">{side === "left" ? "You" : m.user.displayName}</span>
+              <span className="text-[15px] font-bold tracking-tight">{side === "left" ? t("You") : m.user.displayName}</span>
               {m.mood && (
                 <span className="rounded-full px-2 py-0.5 text-[11.5px] font-semibold text-ink" style={{ background: MOOD_META[m.mood].tone }}>
-                  {MOOD_META[m.mood].label}
+                  {t(MOOD_META[m.mood].label)}
                 </span>
               )}
             </div>
           </div>
         ))}
         {together && (
-          <motion.div className="absolute bottom-[34%] left-1/2 -translate-x-1/2 text-rose" animate={{ scale: [1, 1.18, 1] }} transition={{ duration: 1.6, repeat: Infinity }} aria-label="You're both here">
+          <motion.div className="absolute bottom-[34%] left-1/2 -translate-x-1/2 text-rose" animate={{ scale: [1, 1.18, 1] }} transition={{ duration: 1.6, repeat: Infinity }} aria-label={t("You're both here")}>
             <Heart className="size-6" fill="currentColor" />
           </motion.div>
         )}

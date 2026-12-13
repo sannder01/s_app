@@ -132,7 +132,7 @@ async function updateTogether(coupleId: string, userId: string, partnerId: strin
     const recent = await db.sharedEvent.findFirst({ where: { coupleId, kind: "both_online", createdAt: { gt: new Date(Date.now() - 3 * 3600_000) } } });
     if (!recent) {
       const ev = await db.sharedEvent.create({ data: { coupleId, kind: "both_online", text: "You were both here at the same time" } });
-      io.to(`couple:${coupleId}`).emit("moment:new", { id: ev.id, kind: "both_online", text: ev.text, createdAt: ev.createdAt.toISOString() });
+      io.to(`couple:${coupleId}`).emit("moment:new", { id: ev.id, kind: "both_online", text: ev.text, actorId: null, data: null, createdAt: ev.createdAt.toISOString() });
     }
   } else if (!online && open) {
     await db.togetherSession.update({ where: { id: open.id }, data: { endedAt: new Date() } });

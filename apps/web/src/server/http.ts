@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
+import { translate, wantsRussian } from "./i18n";
 
 export class HttpError extends Error {
   constructor(public status: number, public code: string, message: string, public fields?: Record<string, string>) {
@@ -27,18 +28,21 @@ export function route<A extends unknown[]>(fn: (...args: A) => Promise<Response>
     try {
       return await fn(...args);
     } catch (e) {
+      const ru = wantsRussian(args[0]);
+      const tr = (m: string) => translate(m, ru);
+      const trFields = (f?: Record<string, string>) => f && Object.fromEntries(Object.entries(f).map(([k, v]) => [k, tr(v)]));
       if (e instanceof HttpError) {
-        return NextResponse.json({ error: { code: e.code, message: e.message, fields: e.fields } }, { status: e.status });
+        return NextResponse.json({ error: { code: e.code, message: tr(e.message), fields: trFields(e.fields) } }, { status: e.status });
       }
       if (e instanceof ZodError) {
         const fields: Record<string, string> = {};
         for (const i of e.issues) fields[String(i.path[0] ?? "_")] ??= i.message;
-        return NextResponse.json({ error: { code: "validation", message: "Please check the highlighted fields", fields } }, { status: 422 });
+        return NextResponse.json({ error: { code: "validation", message: tr("Please check the highlighted fields"), fields: trFields(fields) } }, { status: 422 });
       }
       // Next.js uses thrown errors for control flow during prerendering — let those through
       if (e && typeof e === "object" && "digest" in e) throw e;
       console.error("[api]", e);
-      return NextResponse.json({ error: { code: "internal", message: "Something went wrong on our side" } }, { status: 500 });
+      return NextResponse.json({ error: { code: "internal", message: tr("Something went wrong on our side") } }, { status: 500 });
     }
   };
 }

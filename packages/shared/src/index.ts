@@ -77,7 +77,9 @@ export interface CoupleView {
 export interface MomentView {
   id: string;
   kind: "both_online" | "together_time" | "interaction" | "mood" | "joined" | "status";
-  text: string;           // ready-to-show sentence, e.g. "You were both online today"
+  text: string;           // English fallback sentence, e.g. "You were both online today"
+  actorId: string | null; // who did it (interaction, mood)
+  data: Record<string, string> | null; // { type } for interaction, { mood } for mood: lets clients phrase it in their language
   createdAt: string;
 }
 

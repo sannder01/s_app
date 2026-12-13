@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Character } from "@/components/character/character";
+import { LocaleSwitch, useT } from "@/lib/i18n";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -12,6 +13,7 @@ export function Logo({ className = "" }: { className?: string }) {
 }
 
 export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: React.ReactNode; footer?: React.ReactNode }) {
+  const t = useT();
   return (
     <main className="glow-bg grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       <section className="relative hidden overflow-hidden lg:block">
@@ -26,11 +28,11 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
           </motion.div>
         </div>
         <p className="absolute bottom-14 left-14 max-w-xs font-display text-[28px] leading-[1.15] text-ink">
-          A little world <span className="italic text-rose-ink">for two</span>
+          {t("A little world")} <span className="italic text-rose-ink">{t("for two")}</span>
         </p>
       </section>
       <section className="flex flex-col px-6 py-8 sm:px-10">
-        <div className="lg:hidden"><Logo /></div>
+        <div className="flex items-center justify-between lg:justify-end"><Logo className="lg:hidden" /><LocaleSwitch /></div>
         <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-10">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
             <h1 className="font-display text-[34px] leading-tight tracking-tight">{title}</h1>

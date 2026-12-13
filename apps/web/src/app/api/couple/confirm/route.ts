@@ -20,7 +20,7 @@ export const POST = route(async () => {
     const moment = await addMoment(m.couple.id, "joined", "Your little world was created");
     const ids = m.couple.members.map((x) => x.userId);
     void emit({ userIds: ids }, "couple:update", { coupleId: m.couple.id });
-    void emit({ coupleId: m.couple.id }, "moment:new", { id: moment.id, kind: "joined", text: moment.text, createdAt: moment.createdAt.toISOString() });
+    void emit({ coupleId: m.couple.id }, "moment:new", { id: moment.id, kind: "joined", text: moment.text, actorId: null, data: null, createdAt: moment.createdAt.toISOString() });
   }
   return ok(await sessionView(user));
 });

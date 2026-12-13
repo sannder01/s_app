@@ -19,8 +19,8 @@ export const PUT = route(async (req: Request) => {
     const recent = await db.sharedEvent.findFirst({ where: { coupleId: couple.id, kind: "mood", actorId: user.id, createdAt: { gt: new Date(Date.now() - 30 * 60_000) } } });
     const text = `${user.displayName} is feeling ${MOOD_LABELS[mood]}`;
     const ev = recent
-      ? await db.sharedEvent.update({ where: { id: recent.id }, data: { text, createdAt: new Date() } })
-      : await addMoment(couple.id, "mood", text, user.id);
+      ? await db.sharedEvent.update({ where: { id: recent.id }, data: { text, data: { mood }, createdAt: new Date() } })
+      : await addMoment(couple.id, "mood", text, user.id, { mood });
     void emit({ coupleId: couple.id }, "moment:new", momentView(ev));
   }
   return ok({ mood, at });

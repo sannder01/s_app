@@ -1,4 +1,5 @@
-import type { ActivityKind, Mood } from "@little-us/shared";
+import type { ActivityKind, ActivityView, Mood } from "@little-us/shared";
+import type { T } from "./i18n";
 import {
   BookOpen, Briefcase, Gamepad2, Tv, Headphones, Moon, Footprints, Utensils, Sofa, CircleSlash,
   Heart, Code2, Globe, Coffee, PenLine, type LucideIcon,
@@ -45,3 +46,9 @@ export const DURATIONS = [
   { label: "Until tomorrow", minutes: 720 },
   { label: "No end", minutes: undefined },
 ] as const;
+
+/** What to show for someone's activity: our own wording for manual statuses, the raw label for custom/auto ones. */
+export function activityText(t: T, a: ActivityView): string {
+  if (a.source === "manual" && a.kind !== "custom") return t(ACTIVITY_META[a.kind].verb);
+  return a.label;
+}

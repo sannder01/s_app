@@ -12,11 +12,13 @@ import { api, ApiRequestError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useRealtimeEvent } from "@/lib/realtime";
 import { useToast } from "@/lib/toast";
+import { useT } from "@/lib/i18n";
 
 export default function ConnectPage() {
   const router = useRouter();
   const { session, loading, refresh, setSession } = useSession();
   const toast = useToast();
+  const t = useT();
   const [invite, setInvite] = useState<InvitationView | null>(null);
   const [creating, setCreating] = useState(false);
   const [code, setCode] = useState("");
@@ -33,14 +35,14 @@ export default function ConnectPage() {
   // fallback polling while waiting, in case realtime is down
   useEffect(() => {
     if (session?.couple?.status !== "pending") return;
-    const t = setInterval(() => void refresh(), 8000);
-    return () => clearInterval(t);
+    const iv = setInterval(() => void refresh(), 8000);
+    return () => clearInterval(iv);
   }, [session?.couple?.status, refresh]);
 
   async function createInvite() {
     setCreating(true);
     try { setInvite(await api.post<InvitationView>("/api/couple/invitations")); }
-    catch (e) { toast(e instanceof ApiRequestError ? e.message : "Couldn't create an invitation", "error"); }
+    catch (e) { toast(e instanceof ApiRequestError ? e.message : t("Couldn't create an invitation"), "error"); }
     finally { setCreating(false); }
   }
 
@@ -49,11 +51,11 @@ export default function ConnectPage() {
     try {
       if (kind === "confirm") { setSession(await api.post<SessionView>("/api/couple/confirm")); router.replace("/world"); }
       else { await api.post("/api/couple/decline"); await refresh(); }
-    } catch (e) { toast(e instanceof ApiRequestError ? e.message : "Something went wrong", "error"); }
+    } catch (e) { toast(e instanceof ApiRequestError ? e.message : t("Something went wrong"), "error"); }
     finally { setBusy(null); }
   }
 
-  const copy = async (text: string) => { await navigator.clipboard.writeText(text); toast("Copied"); };
+  const copy = async (text: string) => { await navigator.clipboard.writeText(text); toast(t("Copied")); };
 
   if (loading || !session?.user) return <main className="grid min-h-dvh place-items-center"><Skeleton className="h-64 w-80" /></main>;
   const me = session.user;
@@ -77,11 +79,11 @@ export default function ConnectPage() {
 
         {couple?.status === "pending" && couple.awaitingConfirmationFrom === me.id && partner && (
           <Card className="mx-auto mt-8 max-w-md p-7 text-center">
-            <h1 className="font-display text-3xl">{partner.displayName} wants to share a little world with you</h1>
-            <p className="mt-2 text-[15px] text-ink-2">Once you both agree, you'll see each other's activity, mood and little moments</p>
+            <h1 className="font-display text-3xl">{t("{name} wants to share a little world with you", { name: partner.displayName })}</h1>
+            <p className="mt-2 text-[15px] text-ink-2">{t("Once you both agree, you'll see each other's activity, mood and little moments")}</p>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <Button variant="soft" className="flex-1" onClick={() => act("decline")} loading={busy === "decline"}>Not now</Button>
-              <Button className="flex-1" onClick={() => act("confirm")} loading={busy === "confirm"}>Yes, connect us</Button>
+              <Button variant="soft" className="flex-1" onClick={() => act("decline")} loading={busy === "decline"}>{t("Not now")}</Button>
+              <Button className="flex-1" onClick={() => act("confirm")} loading={busy === "confirm"}>{t("Yes, connect us")}</Button>
             </div>
           </Card>
         )}
@@ -89,43 +91,43 @@ export default function ConnectPage() {
         {couple?.status === "pending" && couple.awaitingConfirmationFrom !== me.id && (
           <Card className="mx-auto mt-8 max-w-md p-7 text-center">
             <Hourglass className="mx-auto size-6 text-ink-3" />
-            <h1 className="mt-3 font-display text-3xl">Waiting for {partner?.displayName ?? "your person"}</h1>
-            <p className="mt-2 text-[15px] text-ink-2">They need to say yes once more. This page updates by itself</p>
-            <Button variant="ghost" className="mt-4" onClick={() => act("decline")} loading={busy === "decline"}>Cancel</Button>
+            <h1 className="mt-3 font-display text-3xl">{t("Waiting for {name}", { name: partner?.displayName ?? t("your person") })}</h1>
+            <p className="mt-2 text-[15px] text-ink-2">{t("They need to say yes once more. This page updates by itself")}</p>
+            <Button variant="ghost" className="mt-4" onClick={() => act("decline")} loading={busy === "decline"}>{t("Cancel")}</Button>
           </Card>
         )}
 
         {!couple && (
           <>
             <div className="mt-8 text-center">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-3">Step 2 of 2</p>
-              <h1 className="mt-2 font-display text-[38px] leading-tight tracking-tight">Now bring <span className="italic text-rose-ink">your person</span></h1>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-3">{t("Step 2 of 2")}</p>
+              <h1 className="mt-2 font-display text-[38px] leading-tight tracking-tight">{t("Now bring")} <span className="italic text-rose-ink">{t("your person")}</span></h1>
             </div>
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               <Card className="p-6">
                 <div className="grid size-10 place-items-center rounded-2xl bg-bg-2"><Link2 className="size-5 text-ink-2" /></div>
-                <h2 className="mt-4 text-lg font-bold tracking-tight">Invite them</h2>
-                <p className="mt-1 text-[14px] text-ink-2">A private link that works once and expires in 48 hours</p>
+                <h2 className="mt-4 text-lg font-bold tracking-tight">{t("Invite them")}</h2>
+                <p className="mt-1 text-[14px] text-ink-2">{t("A private link that works once and expires in 48 hours")}</p>
                 {invite ? (
                   <div className="mt-5 space-y-3">
                     <button onClick={() => copy(invite.code)} className="flex w-full items-center justify-between rounded-2xl bg-bg-2 px-4 py-3 font-mono text-xl font-semibold tracking-[0.25em]">
                       {invite.code}<Copy className="size-4 text-ink-3" />
                     </button>
-                    <Button variant="soft" className="w-full" onClick={() => copy(invite.url)}><Copy className="size-4" />Copy invite link</Button>
-                    <p className="text-center text-[12px] text-ink-3">Expires {new Date(invite.expiresAt).toLocaleString()}</p>
+                    <Button variant="soft" className="w-full" onClick={() => copy(invite.url)}><Copy className="size-4" />{t("Copy invite link")}</Button>
+                    <p className="text-center text-[12px] text-ink-3">{t("Expires {when}", { when: new Date(invite.expiresAt).toLocaleString(t.locale) })}</p>
                   </div>
                 ) : (
-                  <Button className="mt-5 w-full" onClick={createInvite} loading={creating}>Create invite</Button>
+                  <Button className="mt-5 w-full" onClick={createInvite} loading={creating}>{t("Create invite")}</Button>
                 )}
               </Card>
               <Card className="p-6">
                 <div className="grid size-10 place-items-center rounded-2xl bg-bg-2"><ArrowRight className="size-5 text-ink-2" /></div>
-                <h2 className="mt-4 text-lg font-bold tracking-tight">I have a code</h2>
-                <p className="mt-1 text-[14px] text-ink-2">Got an invite from your person? Enter it here</p>
+                <h2 className="mt-4 text-lg font-bold tracking-tight">{t("I have a code")}</h2>
+                <p className="mt-1 text-[14px] text-ink-2">{t("Got an invite from your person? Enter it here")}</p>
                 <form className="mt-5 space-y-3" onSubmit={(e) => { e.preventDefault(); if (code.trim()) router.push(`/invite/${code.trim().toUpperCase()}`); }}>
-                  <input value={code} onChange={(e) => setCode(e.target.value)} maxLength={12} placeholder="ABCD1234" aria-label="Invite code"
+                  <input value={code} onChange={(e) => setCode(e.target.value)} maxLength={12} placeholder="ABCD1234" aria-label={t("Invite code")}
                     className="h-12 w-full rounded-2xl bg-bg-2 px-4 text-center font-mono text-xl font-semibold uppercase tracking-[0.25em] outline-none placeholder:text-ink-3/60 focus:shadow-[0_0_0_3px_var(--rose)]" />
-                  <Button type="submit" variant="soft" className="w-full" disabled={!code.trim()}>Open invite</Button>
+                  <Button type="submit" variant="soft" className="w-full" disabled={!code.trim()}>{t("Open invite")}</Button>
                 </form>
               </Card>
             </div>

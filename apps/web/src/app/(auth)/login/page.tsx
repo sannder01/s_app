@@ -9,11 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { api, ApiRequestError } from "@/lib/api";
 import { homeFor, useSession } from "@/lib/session";
+import { useT } from "@/lib/i18n";
 
 function LoginForm() {
   const router = useRouter();
   const next = useSearchParams().get("next");
   const { setSession } = useSession();
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -26,7 +28,7 @@ function LoginForm() {
       setSession(s);
       router.replace(next && next.startsWith("/") ? next : homeFor(s));
     } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : "Couldn't sign you in");
+      setError(err instanceof ApiRequestError ? err.message : t("Couldn't sign you in"));
       setBusy(false);
     }
   }
@@ -34,19 +36,20 @@ function LoginForm() {
   return (
     <form method="post" onSubmit={onSubmit} className="space-y-4">
       <FormError message={error} />
-      <Field label="Email" name="email" type="email" autoComplete="email" required />
-      <Field label="Password" name="password" type="password" autoComplete="current-password" required />
+      <Field label={t("Email")} name="email" type="email" autoComplete="email" required />
+      <Field label={t("Password")} name="password" type="password" autoComplete="current-password" required />
       <div className="flex justify-end">
-        <Link href="/forgot" className="text-[13px] font-semibold text-ink-2 hover:text-ink">Forgot password?</Link>
+        <Link href="/forgot" className="text-[13px] font-semibold text-ink-2 hover:text-ink">{t("Forgot password?")}</Link>
       </div>
-      <Button type="submit" size="lg" className="w-full" loading={busy}>Sign in</Button>
+      <Button type="submit" size="lg" className="w-full" loading={busy}>{t("Sign in")}</Button>
     </form>
   );
 }
 
 export default function LoginPage() {
+  const t = useT();
   return (
-    <AuthShell title="Welcome back" subtitle="Your little world missed you" footer={<>New here? <Link className="font-semibold text-ink" href="/signup">Create an account</Link></>}>
+    <AuthShell title={t("Welcome back")} subtitle={t("Your little world missed you")} footer={<>{t("New here?")} <Link className="font-semibold text-ink" href="/signup">{t("Create an account")}</Link></>}>
       <Suspense><LoginForm /></Suspense>
     </AuthShell>
   );

@@ -6,10 +6,12 @@ import { useSession } from "@/lib/session";
 import { Character } from "@/components/character/character";
 import { INTERACTION_META } from "./interactions";
 import { useWorld } from "./use-world";
+import { useT } from "@/lib/i18n";
 
 /** Full-screen, gentle animation when the partner sends a hug/kiss/heart/wave. */
 export function InteractionOverlay() {
   const { session } = useSession();
+  const t = useT();
   const [current, setCurrent] = useState<{ id: string; type: InteractionType } | null>(null);
   const me = session?.user?.id;
   const partner = session?.partner;
@@ -20,8 +22,8 @@ export function InteractionOverlay() {
     if (!i || i.fromUserId === me) return;
     setCurrent({ id: i.id, type: i.type });
     if ("vibrate" in navigator) navigator.vibrate?.(40);
-    const t = setTimeout(() => setCurrent((c) => (c?.id === i.id ? null : c)), 3200);
-    return () => clearTimeout(t);
+    const to = setTimeout(() => setCurrent((c) => (c?.id === i.id ? null : c)), 3200);
+    return () => clearTimeout(to);
   }, [incoming, me]);
 
   const meta = current ? INTERACTION_META[current.type] : null;
@@ -40,7 +42,7 @@ export function InteractionOverlay() {
           <motion.div className="relative flex flex-col items-center" initial={{ scale: 0.8, y: 20 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
             {partner?.character && <Character kind={partner.character} size={220} state="happy" reacting />}
             <p className="mt-2 rounded-full bg-surface px-6 py-3 text-[15px] font-semibold shadow-float">
-              {partner?.displayName ?? "Your person"} {meta.received}
+              {t(meta.received, { name: partner?.displayName ?? t("Your person") })}
             </p>
           </motion.div>
         </motion.div>

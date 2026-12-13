@@ -63,7 +63,7 @@
   --shadow-float: var(--shadow-md);
   --shadow-lift: var(--shadow-lg);
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-dm-serif), Georgia, serif;
+  --font-display: var(--font-dm-serif), var(--font-playfair), Georgia, serif;
   --radius-card: 28px;
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -94,3 +94,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Russian visitors: the page is prerendered in English, keep it hidden until the client switches language */
+html[data-locale="ru"]:not([data-i18n="ready"]) body { visibility: hidden; }

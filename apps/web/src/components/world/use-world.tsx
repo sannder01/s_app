@@ -46,7 +46,7 @@ export function WorldProvider({ children }: { children: React.ReactNode }) {
       const w = await api.get<WorldView>("/api/world");
       setWorld(w); setError(null);
       noteInteractions(w.recentInteractions);
-    } catch (e) { setError(e instanceof ApiRequestError ? e.message : "Couldn't load your world"); }
+    } catch (e) { setError(e instanceof ApiRequestError ? e.message : document.documentElement.lang === "ru" ? "Не удалось загрузить ваш мир" : "Couldn't load your world"); }
   }, [noteInteractions]);
 
   // refresh loop: fast polling without a socket, slow safety refresh with one; paused in background tabs

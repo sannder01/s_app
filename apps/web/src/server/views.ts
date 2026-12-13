@@ -47,6 +47,7 @@ export function presenceView(p: Presence | null, owner: User, viewerIsOwner: boo
   };
 }
 
-export function momentView(e: { id: string; kind: string; text: string; createdAt: Date }): MomentView {
-  return { id: e.id, kind: e.kind as MomentView["kind"], text: e.text, createdAt: e.createdAt.toISOString() };
+export function momentView(e: { id: string; kind: string; text: string; actorId: string | null; data: unknown; createdAt: Date }): MomentView {
+  const data = e.data && typeof e.data === "object" && !Array.isArray(e.data) ? (e.data as Record<string, string>) : null;
+  return { id: e.id, kind: e.kind as MomentView["kind"], text: e.text, actorId: e.actorId, data, createdAt: e.createdAt.toISOString() };
 }

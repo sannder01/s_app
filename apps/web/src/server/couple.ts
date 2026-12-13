@@ -30,6 +30,6 @@ export async function requireActiveCouple(): Promise<{ user: User; couple: Coupl
   return { user, couple: m.couple, partner: m.partner };
 }
 
-export async function addMoment(coupleId: string, kind: string, text: string, actorId?: string) {
-  return db.sharedEvent.create({ data: { coupleId, kind, text, actorId } });
+export async function addMoment(coupleId: string, kind: string, text: string, actorId?: string, data?: Record<string, string>) {
+  return db.sharedEvent.create({ data: { coupleId, kind, text, actorId, data } });
 }

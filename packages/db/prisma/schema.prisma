@@ -225,6 +225,7 @@ model SharedEvent {
   couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
   kind      String
   text      String
+  data      Json?
   actorId   String?  @db.Uuid
   createdAt DateTime @default(now())
 

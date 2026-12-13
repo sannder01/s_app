@@ -17,7 +17,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiRequestError(0, "network", "Can't reach Little Us right now. Check your connection.");
+    const ru = document.documentElement.lang === "ru";
+    throw new ApiRequestError(0, "network", ru ? "Не получается связаться с Little Us. Проверь интернет" : "Can't reach Little Us right now. Check your connection");
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
