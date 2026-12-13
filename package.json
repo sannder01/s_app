@@ -1,0 +1,19 @@
+{
+  "name": "little-us",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "db:start": "npm run start --workspace @little-us/db-dev",
+    "dev:web": "npm run dev --workspace web",
+    "dev:realtime": "npm run dev --workspace @little-us/realtime"
+  },
+  "allowScripts": {
+    "@embedded-postgres/windows-x64@17.12.0-beta.19": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true
+  }
+}
