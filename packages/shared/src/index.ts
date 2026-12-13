@@ -140,21 +140,23 @@ export interface ClientToServerEvents {
 
 // ---------- Our Room ----------
 export type RoomItemPlace = "floor" | "rug" | "wall";
-/** Catalog of everything that can go in the room. Everything is free. `w` = width in % of the room. */
+/** Catalog of everything that can go in the room. Everything is free. `w` = width in % of the room, `a` = image height / width. */
 export const ROOM_CATALOG = {
-  bed: { place: "floor", w: 30 }, sofa: { place: "floor", w: 25 }, armchair: { place: "floor", w: 14 }, desk: { place: "floor", w: 22 },
-  floor_lamp: { place: "floor", w: 8 }, monstera: { place: "floor", w: 13 }, cactus: { place: "floor", w: 6 }, bookshelf: { place: "floor", w: 14 },
-  rug: { place: "rug", w: 28 }, beanbag: { place: "floor", w: 12 }, coffee_table: { place: "floor", w: 12 }, tv: { place: "floor", w: 14 },
-  window: { place: "wall", w: 18 }, heart_frame: { place: "wall", w: 9 }, poster: { place: "wall", w: 10 }, wall_shelf: { place: "wall", w: 16 },
-  string_lights: { place: "wall", w: 30 }, clock: { place: "wall", w: 7 }, mirror: { place: "wall", w: 9 }, hanging_plant: { place: "wall", w: 9 },
-  corkboard: { place: "wall", w: 14 }, landscape: { place: "wall", w: 13 }, neon_heart: { place: "wall", w: 10 }, calendar: { place: "wall", w: 7 },
-} as const satisfies Record<string, { place: RoomItemPlace; w: number }>;
+  bed: { place: "floor", w: 30, a: 0.85 }, sofa: { place: "floor", w: 25, a: 0.6 }, armchair: { place: "floor", w: 14, a: 0.96 }, desk: { place: "floor", w: 22, a: 1.02 },
+  floor_lamp: { place: "floor", w: 8, a: 2.32 }, monstera: { place: "floor", w: 13, a: 1.27 }, cactus: { place: "floor", w: 6, a: 1.68 }, bookshelf: { place: "floor", w: 14, a: 1.34 },
+  rug: { place: "rug", w: 28, a: 0.57 }, beanbag: { place: "floor", w: 12, a: 0.85 }, coffee_table: { place: "floor", w: 12, a: 0.85 }, tv: { place: "floor", w: 14, a: 1.17 },
+  window: { place: "wall", w: 18, a: 0.92 }, heart_frame: { place: "wall", w: 9, a: 1.18 }, poster: { place: "wall", w: 10, a: 1.24 }, wall_shelf: { place: "wall", w: 16, a: 0.69 },
+  string_lights: { place: "wall", w: 30, a: 0.48 }, clock: { place: "wall", w: 7, a: 1.0 }, mirror: { place: "wall", w: 9, a: 1.0 }, hanging_plant: { place: "wall", w: 9, a: 1.84 },
+  corkboard: { place: "wall", w: 14, a: 0.75 }, landscape: { place: "wall", w: 13, a: 0.82 }, neon_heart: { place: "wall", w: 10, a: 0.94 }, calendar: { place: "wall", w: 7, a: 1.51 },
+} as const satisfies Record<string, { place: RoomItemPlace; w: number; a: number }>;
 export type RoomItemKey = keyof typeof ROOM_CATALOG;
 export const ROOM_ITEM_KEYS = Object.keys(ROOM_CATALOG) as RoomItemKey[];
 export const WALLPAPERS = ["cream", "blush", "sage", "lavender", "night", "stripes"] as const;
 export const FLOORS = ["oak", "walnut", "tiles", "carpet"] as const;
 export type Wallpaper = (typeof WALLPAPERS)[number];
 export type Floor = (typeof FLOORS)[number];
+/** Lowest bottom edge (in % of room height) that keeps a wall item fully on the wall, for rooms up to 16:10. */
+export const wallMinY = (key: RoomItemKey) => Math.ceil(ROOM_CATALOG[key].w * ROOM_CATALOG[key].a * 1.6) + 2;
 /** Wall occupies y 0..WALL_LINE of the room, floor the rest (percent of room height). */
 export const WALL_LINE = 60;
 

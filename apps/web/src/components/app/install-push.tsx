@@ -86,15 +86,15 @@ export function NotifyBanner() {
     <AnimatePresence>
       {show && (
         <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }}>
-          <Card className="flex items-center gap-4 p-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-bg-2">{state === "needs-install" ? <Smartphone className="size-5 text-ink-2" /> : <Bell className="size-5 text-ink-2" />}</span>
-            <div className="min-w-0 flex-1">
+          <Card className="relative flex flex-wrap items-center gap-3 p-4 pr-12 sm:flex-nowrap sm:gap-4">
+            <span className="hidden size-10 shrink-0 place-items-center rounded-2xl bg-bg-2 sm:grid">{state === "needs-install" ? <Smartphone className="size-5 text-ink-2" /> : <Bell className="size-5 text-ink-2" />}</span>
+            <div className="min-w-[14rem] flex-1">
               <p className="text-[14.5px] font-semibold">{state === "needs-install" ? t("Add Little Us to your home screen") : t("Get hugs as notifications")}</p>
               <p className="text-[12.5px] text-ink-3">{state === "needs-install" ? t("Then it opens like an app and can notify you. Settings → App shows how") : t("So you don't miss a hug when the app is closed")}</p>
             </div>
             {state === "off" && <Button size="sm" onClick={async () => { if (await enable()) { toast(t("Notifications are on")); close(); } }}>{t("Turn on")}</Button>}
             {state === "needs-install" && platform.ios && <a href="/settings#app"><Button size="sm" variant="soft">{t("How")}</Button></a>}
-            <button onClick={close} aria-label={t("Close")} className="grid size-8 shrink-0 place-items-center rounded-full text-ink-3 hover:bg-ink/5"><X className="size-4" /></button>
+            <button onClick={close} aria-label={t("Close")} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-ink-3 hover:bg-ink/5 sm:static sm:shrink-0"><X className="size-4" /></button>
           </Card>
         </motion.div>
       )}

@@ -1,4 +1,4 @@
-import { ROOM_CATALOG, WALL_LINE, type Floor, type RoomItemKey, type Wallpaper } from "@little-us/shared";
+import { ROOM_CATALOG, WALL_LINE, wallMinY, type Floor, type RoomItemKey, type Wallpaper } from "@little-us/shared";
 
 export const roomItemSrc = (k: RoomItemKey) => `/room/${k}.webp`;
 
@@ -31,7 +31,7 @@ export function clampPos(key: RoomItemKey, x: number, y: number) {
   const place = ROOM_CATALOG[key].place;
   return {
     x: Math.min(96, Math.max(4, x)),
-    y: place === "wall" ? Math.min(WALL_LINE - 2, Math.max(12, y)) : Math.min(100, Math.max(WALL_LINE + 4, y)),
+    y: place === "wall" ? Math.min(WALL_LINE - 2, Math.max(wallMinY(key), y)) : Math.min(100, Math.max(WALL_LINE + 4, y)),
   };
 }
 

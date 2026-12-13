@@ -1,6 +1,6 @@
 import "server-only";
 import { db, type RoomItem } from "@little-us/db";
-import { ROOM_CATALOG, WALL_LINE, WALLPAPERS, FLOORS, type RoomItemKey, type RoomView, type RoomItemView } from "@little-us/shared";
+import { ROOM_CATALOG, WALL_LINE, wallMinY, WALLPAPERS, FLOORS, type RoomItemKey, type RoomView, type RoomItemView } from "@little-us/shared";
 
 export const MAX_ITEMS = 60;
 
@@ -12,7 +12,7 @@ export async function roomFor(coupleId: string) {
 export function clampPos(key: RoomItemKey, x: number, y: number) {
   const place = ROOM_CATALOG[key].place;
   const cx = Math.min(96, Math.max(4, x));
-  const cy = place === "wall" ? Math.min(WALL_LINE - 2, Math.max(12, y)) : Math.min(100, Math.max(WALL_LINE + 4, y));
+  const cy = place === "wall" ? Math.min(WALL_LINE - 2, Math.max(wallMinY(key), y)) : Math.min(100, Math.max(WALL_LINE + 4, y));
   return { x: Math.round(cx * 100) / 100, y: Math.round(cy * 100) / 100 };
 }
 
@@ -22,7 +22,7 @@ export function roomItemView(i: RoomItem): RoomItemView {
 
 /** A first arrangement, so a new room never opens empty. Only when the room has never had anything in it. */
 const STARTER: { itemKey: RoomItemKey; x: number; y: number }[] = [
-  { itemKey: "window", x: 50, y: 40 }, { itemKey: "string_lights", x: 50, y: 22 }, { itemKey: "heart_frame", x: 20, y: 40 },
+  { itemKey: "window", x: 50, y: 40 }, { itemKey: "string_lights", x: 50, y: 27 }, { itemKey: "heart_frame", x: 20, y: 40 },
   { itemKey: "rug", x: 50, y: 97 }, { itemKey: "bed", x: 20, y: 82 }, { itemKey: "floor_lamp", x: 6, y: 76 },
   { itemKey: "monstera", x: 88, y: 80 }, { itemKey: "beanbag", x: 78, y: 94 },
 ];

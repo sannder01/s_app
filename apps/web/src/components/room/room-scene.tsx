@@ -94,7 +94,8 @@ export function RoomScene({ room, me, partner, editing, selectedId, onSelect, on
 
       {room.items.map((item) => {
         const cat = ROOM_CATALOG[item.itemKey];
-        const w = cat.w * depthScale(item.itemKey, item.y);
+        const { x, y } = clampPos(item.itemKey, item.x, item.y); // older rows may sit outside today's limits
+        const w = cat.w * depthScale(item.itemKey, y);
         const selected = selectedId === item.id;
         return (
           <div
@@ -106,7 +107,7 @@ export function RoomScene({ room, me, partner, editing, selectedId, onSelect, on
             onPointerUp={(e) => up(e, item)}
             onPointerCancel={(e) => up(e, item)}
             className={cn("absolute touch-none", editing && "cursor-grab active:cursor-grabbing")}
-            style={{ left: `${item.x}%`, bottom: `${100 - item.y}%`, width: `${w}%`, zIndex: editing && selected ? 1_000_000 : zFor(item.itemKey, item.y, rank.get(item.id) ?? 0), transform: "translateX(-50%)" }}
+            style={{ left: `${x}%`, bottom: `${100 - y}%`, width: `${w}%`, zIndex: editing && selected ? 1_000_000 : zFor(item.itemKey, y, rank.get(item.id) ?? 0), transform: "translateX(-50%)" }}
           >
             <Image
               src={roomItemSrc(item.itemKey)} alt="" width={512} height={512} draggable={false}
